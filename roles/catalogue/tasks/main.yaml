@@ -10,40 +10,34 @@
     name: common
     tasks_from: nodejs-setup
 
-# - name: Configure systemD service for catalogue
-#   template:
-#     src: catalogue.service.j2
-#     dest: /etc/systemd/system/catalogue.service
+- name: systemd setup
+  include_role:
+    name: common
+    tasks_from: systemd-setup
 
-# - name : Copy mongo repo
-#   copy:
-#     src: mongo.repo
-#     dest: /etc/yum.repos.d/mongo.repo
+- name : Copy mongo repo
+  copy:
+    src: mongo.repo
+    dest: /etc/yum.repos.d/mongo.repo
 
-# - name : Install mongodb client
-#   dnf:
-#     name: mongodb-mongosh 
-#     state: present
+- name : Install mongodb client
+  dnf:
+    name: mongodb-mongosh 
+    state: present
 
-# - name: Check if products are loaded
-#   command: mongosh --host "{{ mongodb_host }}" --quiet --eval 'db.getSiblingDB("catalogue").products.countDocuments()'
-#   register: products_output
+- name: Check if products are loaded
+  command: mongosh --host "{{ mongodb_host }}" --quiet --eval 'db.getSiblingDB("catalogue").products.countDocuments()'
+  register: products_output
 
-# - name: Print products_output
-#   debug:
-#     msg: "{{ products_output }}"
+- name: Print products_output
+  debug:
+    msg: "{{ products_output }}"
 
-# - name: Load products
-#   shell: mongosh --host "{{ mongodb_host }}" </app/db/master-data.js
-#   when: products_output.stdout | int == 0
+- name: Load products
+  shell: mongosh --host "{{ mongodb_host }}" </app/db/master-data.js
+  when: products_output.stdout | int == 0
 
-# - name: Systemctl daemon reload
-#   systemd_service:
-#     daemon_reload: true
-
-# - name: Enable and restart service
-#   service:
-#     name: catalogue
-#     state: restarted
-#     enabled: yes
-    
+- name: Enable and restart catalogue service
+  include_role:
+    name: common
+    tasks_from: enable-restart
