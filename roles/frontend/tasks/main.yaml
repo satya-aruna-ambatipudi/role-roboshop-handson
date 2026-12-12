@@ -48,15 +48,8 @@
   template:
     src: roboshop.conf.j2
     dest: /etc/nginx/default.d/roboshop.conf
-  register: site_config
+  handlers: restart nginx
 
-- name: Test full Nginx configuration
-  ansible.builtin.command: nginx -t
-  changed_when: false
-  when: site_config.changed
 
-- name: Enable and restart service
-  service:
-    name: nginx
-    state: restarted
+
 
