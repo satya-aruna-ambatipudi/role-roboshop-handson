@@ -1,4 +1,3 @@
-tasks: 
 - name: Copy rabbitmq repo file
   ansible.builtin.copy:
     src: rabbitmq.repo

@@ -1,4 +1,3 @@
-tasks:
 - name: Enable nginx 1.26
   command: dnf module enable nginx:1.26 -y
 

@@ -1,4 +1,3 @@
-tasks:
 - name: Enable mysql version 8
   ansible.builtin.command: dnf module enable mysql:8.4 -y 
 

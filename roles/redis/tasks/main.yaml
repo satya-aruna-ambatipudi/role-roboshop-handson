@@ -1,4 +1,3 @@
-tasks:
 - name: Enable redis version 7
   ansible.builtin.command: dnf module enable redis:7 -y
 
