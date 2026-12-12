@@ -1,4 +1,3 @@
-tasks:
 - name: Copy mongo repo to repos folder
   ansible.builtin.copy:
     src: mongo.repo
