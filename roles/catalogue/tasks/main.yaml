@@ -1,0 +1,88 @@
+tasks:
+- name: Disable nodejs
+  command: dnf module disable nodejs -y
+
+- name: Enable nodejs version 24
+  command: dnf module enable nodejs:24 -y
+
+- name: Install nodejs
+  dnf:
+    name: nodejs
+    state: present
+
+- name: Create system user
+  user:
+    name: roboshop
+    system: true
+    create_home: false
+    home: /app
+    shell: /sbin/nologin
+    comment: "roboshop system user"
+
+- name: Remove existing app directory
+  file:
+    path: /app
+    state: absent
+
+- name: Remove existing catalogue.zip
+  file:
+    path: /tmp/catalogue.zip
+    state: absent
+
+- name: Create application directory
+  file:
+    path: /app
+    state: directory
+
+- name: Download the catalogue.zip 
+  get_url:
+    url: https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/catalogue-v4.zip
+    dest: /tmp/catalogue.zip
+
+- name: Unrchive the catalogue.zip file on the remote server
+  unarchive:
+    src: /tmp/catalogue.zip
+    dest: /app
+    remote_src: yes
+
+- name: Install dependencies
+  community.general.npm:
+    path: /app
+
+- name: Configure systemD service for catalogue
+  template:
+    src: catalogue.service.j2
+    dest: /etc/systemd/system/catalogue.service
+
+- name : Copy mongo repo
+  copy:
+    src: mongo.repo
+    dest: /etc/yum.repos.d/mongo.repo
+
+- name : Install mongodb client
+  dnf:
+    name: mongodb-mongosh 
+    state: present
+
+- name: Check if products are loaded
+  command: mongosh --host "{{ mongodb_host }}" --quiet --eval 'db.getSiblingDB("catalogue").products.countDocuments()'
+  register: products_output
+
+- name: Print products_output
+  debug:
+    msg: "{{ products_output }}"
+
+- name: Load products
+  shell: mongosh --host "{{ mongodb_host }}" </app/db/master-data.js
+  when: products_output.stdout | int == 0
+
+- name: Systemctl daemon reload
+  systemd_service:
+    daemon_reload: true
+
+- name: Enable and restart service
+  service:
+    name: catalogue
+    state: restarted
+    enabled: yes
+    
