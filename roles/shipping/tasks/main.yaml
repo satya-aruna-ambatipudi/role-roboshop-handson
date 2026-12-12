@@ -33,7 +33,7 @@
   shell: mysql -h "{{ mysql_host }}" -u root  -p{{ mysql_root_password }} < /app/db/app-user.sql
   tags:
   - mysql
-
+  
 - name: systemd setup
   include_role:
     name: common
