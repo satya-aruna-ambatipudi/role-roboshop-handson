@@ -1,86 +1,14 @@
-- name: Enable maven 3.9
-  command: dnf module enable maven:3.9 -y
+# call common role app-setup
+- name: application setup
+  include_role:
+    name: common
+    tasks_from: app-setup
 
-- name: Install maven and java
-  dnf:
-    name:
-      - maven 
-      - java-25-openjdk-devel
-      - maven-openjdk25 # installing this so that we don't need to set JAVA_HOME
-      - mysql
-    state: present
-
-# - name: find java 25 path
-#   shell: readlink -f $(ls /usr/lib/jvm/java-25-openjdk*/bin/java | head 1)
-#   register: java25
-
-# - name: print the output 
-#   debug:
-#     msg: "{{ java25 }}"
-
-# - name: make java25 as default
-#   command: alternatives --set java {{ java25.stdout }}
-
-# - name: set JAVA_HOME
-#   copy:
-#     content: "export JAVA_HOME={{ java25.stdout | dirname | dirname }}"
-#     dest: /etc/profile.d/java.sh 
-
-- name: Create system user
-  user:
-    name: roboshop
-    system: true
-    create_home: false
-    home: /app
-    shell: /sbin/nologin
-    comment: "roboshop system user"
-
-- name: Remove existing app directory
-  file:
-    path: /app
-    state: absent
-
-- name: Remove existing shipping.zip
-  file:
-    path: /tmp/shipping.zip
-    state: absent
-
-- name: Create application directory
-  file:
-    path: /app
-    state: directory
-
-- name: Download the shipping.zip 
-  get_url:
-    url: https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/shipping-v4.zip
-    # url: https://raw.githubusercontent.com/daws-92s/roboshop-documentation/refs/heads/main/artifacts/shipping-v4.zip
-    dest: /tmp/shipping.zip
-
-- name: Unrchive the shipping.zip file on the remote server
-  unarchive:
-    src: /tmp/shipping.zip
-    dest: /app
-    remote_src: yes
-
-- name: mvn version without JAVA_HOME
-  command: mvn --version
-  args:
-    chdir: /app
-  register: mvn_default
-
-- name: print mvn version without JAVA_HOME
-  debug:
-    msg: "{{ mvn_default.stdout_lines }}"
-
-- name: Install dependencies
-  command: mvn clean package
-  args: 
-    chdir: /app
-
-- name: move shipping.jar
-  command: mv target/shipping.jar shipping.jar
-  args: 
-    chdir: /app  
+# call common role java-setup
+- name: Java setup
+  include_role:
+    name: common
+    tasks_from: java-setup
 
 - name: Check if Cities data exist or not
   command: mysql -h "{{ mysql_host }}" -u root  -p{{ mysql_root_password }} -N -B -e "SELECT COUNT(*) FROM cities.cities;" 
@@ -88,13 +16,6 @@
   ignore_errors: true
   tags:
   - mysql
-
-# - name: check cities data exist or not
-#   command: mysql -h "{{ mysql_host }}" -u root -p{{ mysql_root_password }} -N -B -e "SELECT COUNT(*) FROM cities.cities;"
-#   register: cities_count
-#   ignore_errors: true
-#   tags:
-#   - mysql
   
 - name: Print cities_count
   debug:
@@ -113,18 +34,12 @@
   tags:
   - mysql
 
-- name: Configure systemD service for shipping
-  template:
-    src: shipping.service.j2
-    dest: /etc/systemd/system/shipping.service
-
-- name: Systemctl daemon reload
-  systemd_service:
-    daemon_reload: true
-
-- name: Enable and restart service
-  service:
-    name: shipping
-    state: restarted
-    enabled: yes
+- name: systemd setup
+  include_role:
+    name: common
+    tasks_from: systemd-setup
       
+- name: Enable and restart catalogue service
+  include_role:
+    name: common
+    tasks_from: enable-restart
