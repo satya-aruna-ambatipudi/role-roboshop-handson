@@ -8,11 +8,11 @@ filters:
   tag:Environment: dev
 
 hostnames:
-  private-ip-address  
-  
+  - private-ip-address
+
 keyed_groups:
-  - key: tags.Name | replace('_','-') # Or whichever tag holds 'roboshop-frontend'
+  - key: tags.Name
     prefix: ""
     separator: ""
-  
+
   # ansible-inventory -i frontend.aws_ec2.yaml --graph
