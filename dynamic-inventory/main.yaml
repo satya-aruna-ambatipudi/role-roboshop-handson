@@ -5,7 +5,12 @@
   - name: ping the server
     ping:
 
-  - name: print hi 
+  - name: install nginx 
     package:
       name: nginx
       state: present
+
+  - name: restart service 
+    service:
+      name: nginx
+      state: restarted
