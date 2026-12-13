@@ -33,4 +33,4 @@ compose:
 keyed_groups:
 - separator: ''
   # name of the group is frontend
-  key: tags.Name | regex_replace('-.*$', '')
+  key: tags.Name | regex_replace('-.*$', '-')
