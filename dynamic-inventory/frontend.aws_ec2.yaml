@@ -12,7 +12,6 @@ hostnames:
   
 keyed_groups:
   - key: tags.Name #join(split(tags.Name,'_'),'-')
-    prefix: ""
     seperator: ""
   
   # ansible-inventory -i frontend.aws_ec2.yaml --graph
