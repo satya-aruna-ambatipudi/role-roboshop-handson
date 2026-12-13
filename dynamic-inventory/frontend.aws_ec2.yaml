@@ -8,4 +8,10 @@ filters:
   tag:Environment: dev
 
 hostnames:
-  private-ip-address
+  private-ip-address  
+  
+keyed_groups:
+  - prefix: tag
+  - key: tags
+  
+  # ansible-inventory -i frontend.aws_ec2.yaml --graph
