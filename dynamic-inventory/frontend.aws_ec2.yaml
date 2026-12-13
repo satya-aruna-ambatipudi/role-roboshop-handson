@@ -12,6 +12,7 @@ hostnames:
   
 keyed_groups:
   - seperator: ''
+  - prefix: tags.Name
   - key: tags.Environment
   
   # ansible-inventory -i frontend.aws_ec2.yaml --graph
