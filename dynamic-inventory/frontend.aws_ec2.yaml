@@ -13,6 +13,6 @@ hostnames:
 keyed_groups:
   - key: tags.Name   # Or whichever tag holds 'roboshop-frontend'
     prefix: ""
-    separator: ""
+    separator: "-"
   
   # ansible-inventory -i frontend.aws_ec2.yaml --graph
