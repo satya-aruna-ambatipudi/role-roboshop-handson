@@ -1,10 +1,11 @@
 - name: ping the server
   hosts: roboshop
-
+  become: yes
   tasks:
   - name: ping the server
     ping:
 
   - name: print hi 
-    debug:
-      msg: Hi
+    package:
+      name: nginx
+      state: present
