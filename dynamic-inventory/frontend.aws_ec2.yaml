@@ -11,7 +11,7 @@ hostnames:
   private-ip-address  
   
 keyed_groups:
-  - seperator: ' '
-  - key: tags
+  - seperator: ''
+  - key: tags.Environment
   
   # ansible-inventory -i frontend.aws_ec2.yaml --graph
