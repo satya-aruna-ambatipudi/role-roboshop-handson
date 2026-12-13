@@ -11,7 +11,7 @@ hostnames:
   private-ip-address  
   
 keyed_groups:
-  - key: tags.name
+  - key: tags.Name #join(split(tags.Name,'_'),'-')
     prefix: ""
     seperator: ""
   
